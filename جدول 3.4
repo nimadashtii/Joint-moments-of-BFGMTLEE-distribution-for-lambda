@@ -1,0 +1,59 @@
+install.packages("cubature")
+library(cubature)
+
+beta_moment <- function(a, k) {
+  f <- function(t) t^(a - 1) * (log(1 - t))^k
+  integrate(f, lower = 0, upper = 1)$value
+}
+
+bfgmtlee_moment_exact <- function(r, s, alpha1, lambda1, alpha2, lambda2, delta) {
+  const <- (-1)^(r + s) / (2^(r + s) * lambda1^r * lambda2^s)
+  B1_r  <- beta_moment(alpha1, r)
+  B2_s  <- beta_moment(alpha2, s)
+  B1_2r <- beta_moment(2 * alpha1, r)
+  B2_2s <- beta_moment(2 * alpha2, s)
+  term1 <- B1_r * B2_s
+  term2 <- (B1_r - 2 * B1_2r) * (B2_s - 2 * B2_2s)
+  const * alpha1 * alpha2 * (term1 + delta * term2)
+}
+
+delta  <- 0.6
+alpha1 <- 3
+alpha2 <- 5
+
+r_vals <- c(1, 2, 3, 5)
+s_vals <- c(1, 2, 3, 5)
+
+# حالت اول
+lambda1 <- 0.7; lambda2 <- 0.9
+
+moment_mat <- matrix(0, nrow = length(r_vals), ncol = length(s_vals))
+rownames(moment_mat) <- paste0("r=", r_vals)
+colnames(moment_mat) <- paste0("s=", s_vals)
+
+for (i in 1:length(r_vals)) {
+  for (j in 1:length(s_vals)) {
+    moment_mat[i, j] <- bfgmtlee_moment_exact(r_vals[i], s_vals[j],
+                                              alpha1, lambda1, alpha2, lambda2, delta)
+  }
+}
+cat("\n--- Lambda (moderate): δ=0.6, α1=3, λ1=0.7, α2=5, λ2=0.9 ---\n")
+print(round(moment_mat, 3))
+M_mod <- moment_mat
+
+# حالت دوم
+lambda1 <- 1.2; lambda2 <- 1.4
+
+moment_mat <- matrix(0, nrow = length(r_vals), ncol = length(s_vals))
+rownames(moment_mat) <- paste0("r=", r_vals)
+colnames(moment_mat) <- paste0("s=", s_vals)
+
+for (i in 1:length(r_vals)) {
+  for (j in 1:length(s_vals)) {
+    moment_mat[i, j] <- bfgmtlee_moment_exact(r_vals[i], s_vals[j],
+                                              alpha1, lambda1, alpha2, lambda2, delta)
+  }
+}
+cat("\n--- Lambda (larger): δ=0.6, α1=3, λ1=1.2, α2=5, λ2=1.4 ---\n")
+print(round(moment_mat, 3))
+M_big <- moment_mat
